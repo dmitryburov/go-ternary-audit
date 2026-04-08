@@ -1,0 +1,69 @@
+rules:
+  - id: go-ternary-candidate-conditional-assignment-if-else
+    languages: [go]
+    message: "Conditional assignment (if/else assigns same variable) — candidate for ternary"
+    severity: INFO
+    patterns:
+      - pattern: |
+          if $COND {
+            $X = $A
+          } else {
+            $X = $B
+          }
+      - pattern-not: |
+          if $COND {
+            _ = $A
+          } else {
+            _ = $B
+          }
+
+  - id: go-ternary-candidate-conditional-assignment-default-override
+    languages: [go]
+    message: "Default + override assignment — candidate for ternary"
+    severity: INFO
+    pattern: |
+      $X := $D
+      if $COND {
+        $X = $V
+      }
+
+  - id: go-ternary-candidate-conditional-return-if-return-return
+    languages: [go]
+    message: "if-return + return — candidate for ternary return"
+    severity: INFO
+    pattern: |
+      if $COND {
+        return $A
+      }
+      return $B
+
+  - id: go-ternary-candidate-conditional-return-if-else-return
+    languages: [go]
+    message: "if/else both return — candidate for ternary return"
+    severity: INFO
+    pattern: |
+      if $COND {
+        return $A
+      } else {
+        return $B
+      }
+
+  - id: go-ternary-candidate-inline-expression-var-if-use
+    languages: [go]
+    message: "Inline expression candidate: var + if(assign) + use"
+    severity: INFO
+    patterns:
+      - pattern: |
+          var $X $T
+          if $COND {
+            $X = $V
+          }
+          $SINK
+      - metavariable-pattern:
+          metavariable: $SINK
+          pattern-either:
+            - pattern: return $X
+            - pattern: $F($...ARGS)
+            - pattern: $Y = $X
+            - pattern: $X
+
